@@ -1,0 +1,728 @@
+﻿1) Rappel fonctionnel du projet
+Voici le mini cahier des charges de mon système de réservation :
+Gestion des salles et ressources.
+Réservation avec créneaux horaires.
+Annulation de réservation.
+Respect de contraintes de disponibilité (pas de chevauchement pour une même salle).
+Possibilité de filtrer/consulter les réservations par salle, date, statut.
+Techno cible (pour info) :
+Front : React ou Vue.
+Backend : Node.js + Express.
+Base de données : SQLite ou MongoDB.
+
+
+Prompt Étape 2 – Analyse du cahier des charges (Système de réservation)
+Contexte :
+Je dois réaliser l’étape 2 – Analyse du cahier des charges d’un projet pédagogique de 6h.
+Le projet choisi est un système de réservation (salles, ressources, créneaux horaires).
+L’objectif de cette étape est de produire :
+une liste des entités (2 à 4 maximum),
+leurs attributs principaux,
+leurs relations,
+la liste des fonctionnalités (CRUD + extra),
+la liste des écrans nécessaires,
+et les contraintes (validation, sécurité simple, cohérence).
+Merci de répondre de manière structurée, précise et pédagogique.
+
+1) Liste des entités (2 à 4) et leurs attributs
+Je pars sur 3 entités pour rester simple et exploitable en 6h.
+Entité 1 : Salle
+Rôle : représente un lieu ou une ressource réservable.
+Attributs principaux :
+id : identifiant unique (number)
+nom : nom de la salle (string)
+capacite : nombre maximum de personnes (number)
+localisation : texte court (string)
+type : catégorie éventuelle (réunion, visioconférence…) (string)
+Entité 2 : Créneau
+Rôle : intervalle de temps pendant lequel une salle peut être réservée.
+Attributs principaux :
+id : identifiant unique (number)
+dateDebut : date/heure de début (date)
+dateFin : date/heure de fin (date)
+statut : libre, réservé, annulé (string)
+salleId : référence vers la salle concernée (number)
+Entité 3 : Réservation
+Rôle : demande concrète de réservation d’une salle sur un créneau donné.
+Attributs principaux :
+id : identifiant unique (number)
+titre : objet de la réservation (string)
+demandeur : nom ou email du demandeur (string)
+creneauId : référence vers le créneau réservé (number)
+salleId : redondant mais pratique côté front pour les filtres (number)
+statut : en attente, confirmée, annulée (string)
+(Optionnel si tu veux aller plus loin : une entité Utilisateur, mais tu peux la simuler avec le champ “demandeur”.)
+2) Relations entre entités
+Une Salle possède plusieurs Créneaux :
+Relation : Salle 1 — N Créneau
+Interprétation : pour chaque salle, on peut avoir plusieurs créneaux possibles dans le temps.
+Un Créneau est associé à une seule Salle :
+Relation : Créneau N — 1 Salle
+Interprétation : un créneau donné correspond toujours à une salle précise.
+Une Réservation est liée à un Créneau (et donc à une Salle) :
+Relation : Réservation N — 1 Créneau
+Relation pratique : Réservation N — 1 Salle (via salleId)
+Interprétation : chaque réservation concerne un créneau spécifique, sur une salle donnée.
+Règle métier clé :
+Pour une même salle, deux réservations ne peuvent pas partager des créneaux qui se chevauchent.
+En pratique, au moment de créer une réservation, on vérifie qu’aucune autre réservation confirmée n’occupe déjà un créneau qui recoupe dateDebut/dateFin.
+3) Liste des fonctionnalités (CRUD + extra)
+CRUD Salle
+Créer une salle
+Lister toutes les salles
+Modifier une salle (nom, capacité, localisation, type)
+Supprimer une salle (avec règle métier : interdiction si des réservations futures existent, sauf si on les annule ou les déplace avant)
+CRUD Créneau
+Créer un créneau pour une salle (dateDebut, dateFin, statut initial)
+Lister les créneaux d’une salle
+Modifier un créneau (horaires, statut)
+Supprimer un créneau (si aucune réservation active n’est liée)
+CRUD Réservation
+Créer une réservation pour une salle sur un créneau donné
+Lister les réservations (globalement, par salle, par date)
+Modifier une réservation (titre, demandeur, créneau, éventuellement salle)
+Annuler une réservation (statut → “annulée”)
+Supprimer une réservation (optionnel, plutôt réservé à un admin)
+Fonctionnalités “extra”
+Vérifier la disponibilité d’une salle sur un intervalle de temps donné
+Filtrer les réservations :
+par salle
+par date / période (aujourd’hui, cette semaine…)
+par statut (confirmée, annulée, en attente)
+Afficher un planning simple des réservations d’une salle (liste triée par date, ou vue calendrier simplifiée)
+4) Liste des écrans nécessaires
+Écran 1 : Connexion
+Données affichées :
+Formulaire avec email / mot de passe (ou simple “nom d’utilisateur” pour la démo)
+Actions :
+Se connecter
+Afficher les messages d’erreur en cas de champ vide / mauvais format
+Écran 2 : Tableau de bord (Dashboard)
+Données affichées :
+Résumé des salles (liste rapide ou compteur)
+Liste des réservations à venir (titre, salle, date, statut)
+Zone de filtres (salle, date, statut)
+Actions :
+Créer une nouvelle réservation
+Accéder à la gestion des salles
+Accéder au détail d’une réservation (pour modifier / annuler)
+Écran 3 : Gestion des salles
+Données affichées :
+Tableau/liste des salles (nom, capacité, localisation, type)
+Actions :
+Créer une salle
+Modifier une salle
+Supprimer une salle (avec confirmation)
+Écran 4 : Liste des réservations
+Données affichées :
+Tableau/liste détaillée des réservations (titre, salle, dateDebut/dateFin, statut, demandeur)
+Actions :
+Filtrer / rechercher
+Accéder au formulaire de création
+Modifier / annuler / supprimer une réservation
+Écran 5 : Formulaire CRUD de réservation
+Données affichées :
+Champs : titre, demandeur, sélection de salle, sélection de créneau (dateDebut/dateFin)
+Actions :
+Enregistrer (création ou mise à jour)
+Annuler l’édition (retour)
+Afficher les messages de validation (ex : “créneau déjà réservé”)
+(Tu peux regrouper Dashboard + liste des réservations en un seul écran si tu veux gagner du temps.)
+5) Contraintes (validation, sécurité simple, cohérence)
+Validation (front + back)
+Champs obligatoires :
+Salle : nom, capacité
+Créneau : dateDebut, dateFin, salleId
+Réservation : titre, demandeur, salleId, creneauId (ou dateDebut/dateFin + salleId)
+Règles simples :
+Capacité d’une salle > 0
+dateFin > dateDebut
+dateDebut ≥ date actuelle (pas de réservation dans le passé)
+Validation front :
+Empêcher l’envoi du formulaire si les champs obligatoires sont vides
+Afficher des messages d’erreur clairs (sous les champs, ou en haut du formulaire)
+Validation back :
+Refaire les mêmes contrôles (ne jamais se fier uniquement au front)
+Vérifier la cohérence des identifiants (salleId, creneauId existants)
+Cohérence métier
+Pour une salle donnée, interdire deux réservations dont les créneaux se chevauchent :
+soit en refusant la création,
+soit en invitant l’utilisateur à choisir un autre créneau.
+Interdire la suppression d’une salle si elle possède des réservations futures (soit on bloque, soit on propose de les annuler d’abord).
+Gestion de l’annulation :
+Une réservation annulée garde ses données mais passe en statut “annulée”
+Les créneaux associés peuvent redevenir disponibles.
+Sécurité simple (niveau pédagogique)
+A minima :
+Un système très simple de “pseudo-utilisateur” en session (même simulé)
+Masquer certaines actions (suppression de salle, suppression de réservation) aux utilisateurs non “admin”
+Idées :
+Ne montrer que les réservations de l’utilisateur courant (si tu implémentes de vrais utilisateurs)
+Protéger les routes sensibles côté backend (ex : suppression) avec un contrôle basique (rôle, token simple ou session).
+
+Prompt Étape 3 – UML (diagrammes) – Système de réservation
+Contexte
+Je travaille sur un système de réservation (salles, ressources, créneaux horaires).
+Les entités principales déjà identifiées sont :
+• Salle (id, nom, capacite, localisation, type)
+• Creneau (id, dateDebut, dateFin, statut)
+• Reservation (id, titre, demandeur, statut)
+Relations générales :
+• Une Salle possède plusieurs Creneaux et plusieurs Reservations.
+• Une Reservation est liée à une seule Salle et un seul Creneau.
+Je dois maintenant réaliser la conception UML : diagramme de classes et diagrammes de séquence pour les cas d’usage principaux « Créer une réservation » et « Annuler une réservation ».
+
+Rôle
+Tu joues le rôle d’un expert UML et architecte logiciel.
+Tu dois produire des diagrammes simples, pédagogiques, tout en respectant les bonnes pratiques du cours : peu d’attributs, relations claires, scénarios réalistes.
+
+Tâche
+1. Diagramme de classes UML (Mermaid)
+• À partir des entités suivantes : Salle, Creneau, Reservation.
+• Pour chaque classe, définir au maximum 4 attributs avec des types simples (string, number, date, boolean).
+• Modéliser les relations :
+• Salle 1–N Creneau
+• Salle 1–N Reservation
+• Reservation N–1 Creneau
+• Générer un diagramme de classes UML au format Mermaid (classDiagram).
+2. Diagramme de séquence “Créer une réservation” (Mermaid)
+• Produire un diagramme de séquence UML au format Mermaid (sequenceDiagram) pour le cas d’usage : Créer une réservation.
+• Inclure au minimum les participants :
+• Utilisateur
+• UI_Front (application web)
+• API_Backend
+• BaseDeDonnees
+• Décrire les étapes :
+• Affichage du formulaire de réservation.
+• Saisie des données (titre, salle, créneau, demandeur).
+• Envoi de la requête au backend.
+• Validations (champs obligatoires, cohérence des dates).
+• Vérification de la disponibilité (pas de chevauchement pour la même salle).
+• Enregistrement en base si tout est valide.
+• Réponse de succès et mise à jour de l’interface.
+3. Diagramme de séquence “Annuler une réservation” (Mermaid)
+• Produire un second diagramme de séquence UML au format Mermaid (sequenceDiagram) pour le cas d’usage : Annuler une réservation.
+• Inclure les mêmes participants : Utilisateur, UI_Front, API_Backend, BaseDeDonnees.
+• Décrire les étapes :
+• Affichage de la liste des réservations.
+• Clic sur le bouton “Annuler” pour une réservation.
+• Envoi de la requête d’annulation au backend.
+• Vérification de l’existence de la réservation et de sa possibilité d’annulation.
+• Mise à jour du statut de la réservation en “annulée” en base.
+• Réponse au front et rafraîchissement de la liste (statut mis à jour).
+
+Contraintes
+Maximum 4 attributs par classe.
+Relations simples et lisibles (1–N, N–1).
+Utiliser uniquement des types simples (string, number, date, boolean).
+Utiliser la syntaxe Mermaid correcte pour classDiagram et sequenceDiagram .
+Regle pour mermaid :lowchart,utilise des labels simples (sans parenthèses, sans “ou”) et des noms de nœuds simples.
+Qui soit 100% compatible avec mermaid.live
+
+Sortie attendue
+1. Un bloc de code Mermaid pour  chaque diagramme.
+REPONSE :
+Voici les trois blocs Mermaid demandés, compatibles avec mermaid.live (labels simples, pas de parenthèses dans les noms, pas de “ou”).
+classDiagram
+  class Salle {
+    number id
+    string nom
+    number capacite
+    string localisation
+  }
+
+  class Creneau {
+    number id
+    date dateDebut
+    date dateFin
+    string statut
+  }
+
+  class Reservation {
+    number id
+    string titre
+    string demandeur
+    string statut
+  }
+
+  Salle "1" -- "many" Creneau : possede
+  Salle "1" -- "many" Reservation : possede
+  Creneau "1" -- "many" Reservation : concerne
+
+sequenceDiagram
+  participant Utilisateur
+  participant UI_Front
+  participant API_Backend
+  participant BaseDeDonnees
+
+  Utilisateur->>UI_Front: ouvrir formulaire reservation
+  UI_Front-->>Utilisateur: afficher formulaire
+  Utilisateur->>UI_Front: saisir titre salle creneau demandeur
+  UI_Front->>API_Backend: envoyer demande creation reservation
+  API_Backend->>API_Backend: valider champs et dates
+  API_Backend->>BaseDeDonnees: verifier disponibilite salle
+  BaseDeDonnees-->>API_Backend: disponibilite ok ou non
+  API_Backend->>BaseDeDonnees: enregistrer reservation si ok
+  BaseDeDonnees-->>API_Backend: confirmation enregistrement
+  API_Backend-->>UI_Front: reponse succes ou erreur
+  UI_Front-->>Utilisateur: afficher message et mise a jour liste
+
+sequenceDiagram
+  participant Utilisateur
+  participant UI_Front
+  participant API_Backend
+  participant BaseDeDonnees
+
+  Utilisateur->>UI_Front: ouvrir formulaire reservation
+  UI_Front-->>Utilisateur: afficher formulaire
+  Utilisateur->>UI_Front: saisir titre salle creneau demandeur
+  UI_Front->>API_Backend: envoyer demande creation reservation
+  API_Backend->>API_Backend: valider champs et dates
+  API_Backend->>BaseDeDonnees: verifier disponibilite salle
+  BaseDeDonnees-->>API_Backend: disponibilite ok ou non
+  API_Backend->>BaseDeDonnees: enregistrer reservation si ok
+  BaseDeDonnees-->>API_Backend: confirmation enregistrement
+  API_Backend-->>UI_Front: reponse succes ou erreur
+  UI_Front-->>Utilisateur: afficher message et mise a jour liste
+
+Prompt – Wireframes + Mockups (Système de réservation)
+Contexte
+Je développe une application web de système de réservation de salles avec créneaux horaires.
+Les principales fonctionnalités sont :
+• Connexion à l’application.
+• Consultation et filtrage des réservations.
+• Création, modification, annulation de réservations.
+• Gestion simple des salles (CRUD).
+Je veux maintenant produire des wireframes visuels puis des mockups plus détaillés pour les écrans clés, en respectant l’analyse et l’UML déjà définis.
+
+Rôle
+Tu joues le rôle d’un UX/UI designer habitué a uxpilot.ai .
+Tu dois proposer des interfaces :
+• simples,
+• lisibles,
+• orientées productivité,
+• compatibles avec une implémentation rapide en React ou Vue.
+
+Tâche
+1) Wireframes visuels pour https://uxpilot.ai/
+Produis d’abord des wireframes textuels (sans couleur, sans détails graphiques) pour les écrans suivants :
+1. Écran de connexion
+• Structure attendue :
+• En-tête (nom de l’application de réservation).
+• Formulaire de connexion (email ou identifiant, mot de passe).
+• Bouton principal “Se connecter”.
+• Zone de messages d’erreur (identifiants invalides, champs vides).
+• Donne le wireframe sous forme de liste structurée : sections, éléments, actions.
+• Indique les bonnes pratiques d’accessibilité (labels, ordre de tabulation, messages d’erreur clairs).
+2. Écran de tableau de bord / liste des réservations
+• Structure attendue :
+• Barre supérieure (titre, nom utilisateur, bouton déconnexion, navigation vers “Salles” et “Réservations”).
+• Zone de filtres (sélecteur de salle, date, statut).
+• Tableau ou liste des réservations (colonnes : titre, salle, date début, date fin, statut, actions).
+• Bouton principal “Nouvelle réservation”.
+• Donne un wireframe textuel hiérarchisé, en précisant pour chaque bloc son rôle (information, action, navigation).
+3. Écran formulaire de réservation (Créer / Modifier)
+• Structure attendue :
+• Titre de la page (Créer une réservation / Modifier une réservation).
+• Champs : titre, demandeur, sélection de salle, sélection de créneau (ou date début / date fin), statut éventuellement en lecture seule.
+• Zone d’erreurs sous les champs ou en haut du formulaire (champs obligatoires, créneau déjà pris).
+• Boutons : “Enregistrer”, “Annuler”.
+• Donne un wireframe visuel qui met en avant : ordre logique des champs, labels, aides éventuelles (placeholder, texte d’aide), position des messages d’erreur.
+4. Écran de gestion des salles 
+• Structure attendue :
+• Liste des salles (nom, capacité, localisation, type).
+• Bouton “Nouvelle salle”.
+• Actions pour chaque salle : “Modifier”, “Supprimer” (avec confirmation).
+• Wireframe visuels avec sections et actions clairement identifiées.
+
+2) Mockups textuels de plus haute fidélité
+À partir des wireframes précédents, propose des mockups visuels plus détaillés, en ajoutant :
+• Hiérarchie visuelle :
+• titres principaux, sous-titres, tailles de texte relatives (par ex. “Titre principal en plus grand, gras”).
+• Indication des types de composants :
+• boutons primaires / secondaires, champs texte, dropdowns, tables, tags de statut.
+• Comportements :
+• état normal, état au survol, état désactivé si pertinent (ex : bouton “Enregistrer” désactivé tant que le formulaire est invalide).
+• Accessibilité de base :
+• contraste suffisant pour textes importants, labels explicites, texte des boutons parlant (“Créer reservation” plutôt que “OK”).
+Fais-le au moins pour :
+• l’écran Tableau de bord / liste des réservations,
+• l’écran Formulaire de réservation.
+
+3) Cohérence avec UML et règles métier
+Ajoute une courte revue de cohérence :
+• Vérifie que :
+• tous les champs visibles dans les écrans correspondent bien à des attributs des classes Salle, Creneau, Reservation,
+• les actions (créer, modifier, annuler) correspondent bien aux cas d’usage “Créer une réservation” et “Annuler une réservation”.
+• Si tu identifies un manque (par exemple, besoin d’afficher le statut dans le tableau, ou de montrer la capacité de la salle quelque part), propose 1 ou 2 petits ajustements (ajout de champ à l’écran ou au modèle, sans complexifier le projet).
+
+Contraintes
+• Garder les descriptions suffisamment précises pour qu’un développeur puisse implémenter rapidement les écrans.
+• Rester simple : pas de design trop complexe, ni de fonctionnalités hors du scope.
+
+Sortie attendue
+1. Pour chaque écran :
+• Un bloc “Wireframe visuel compatible uxpilot.ai.
+• Un bloc “Mockup visuel” uxpilot.ai  (plus détaillé, avec hiérarchie visuelle et types de composants).
+2. Un court paragraphe de vérification de cohérence entre :
+• les wireframes / mockups,
+
+
+Prompt Étape 4 – Développement Front (Système de réservation)
+Contexte
+Je développe le front-end d’une application web de système de réservation de salles avec créneaux horaires.
+Les écrans définis aux étapes précédentes sont :
+• Connexion
+• Tableau de bord / liste des réservations
+• Formulaire de réservation (Créer / Modifier)
+• Gestion des salles
+Le backend sera en Node.js + Express avec une API REST (endpoints CRUD classiques pour Salle, Creneau, Reservation). 
+
+Tu joues le rôle d’un expert front React qui sait générer du code propre, lisible, prêt à brancher sur une API.
+Tâche
+1. Structure du projet front
+• Propose une arborescence de fichiers pour le front en React.
+• Inclure au minimum :
+• un composant/page Login,
+• un composant/page DashboardReservations,
+• un composant/page ReservationForm,
+• un composant/page SallesManagement,
+• un service d’appel API (ex : apiClient ou reservationService).
+• Donne le squelette de chaque fichier (imports principaux, structure du composant, routes).
+2. Formulaire de réservation (composant complet)
+• Génére un composant complet pour le formulaire de réservation avec :
+• champs contrôlés : titre, demandeur, salle (select), dateDebut, dateFin,
+• validation simple côté front (champs obligatoires, dateFin > dateDebut),
+• affichage des messages d’erreur sous les champs,
+• boutons “Enregistrer” et “Annuler”,
+• callback ou appel à une fonction onSubmit / appel API POST /reservations.
+• Respecte les bonnes pratiques d’accessibilité : labels explicites, attributs htmlFor / for, textes de boutons clairs.Cours_IA_Pour_Les_Dev_Jour-4.pdf​
+3. Liste des réservations + filtres (composant Dashboard)
+• Génére un composant qui :
+• appelle l’API pour récupérer la liste des réservations,
+• affiche un tableau (Titre, Salle, Date début, Date fin, Statut, Actions),
+• propose des filtres (salle, date, statut) gérés côté front (filtre en mémoire) ou via des paramètres envoyés à l’API,
+• inclut des boutons “Modifier” et “Annuler” par ligne (sans forcément coder tout le backend, mais avec la structure d’appel).
+• Prévois un bouton “Nouvelle réservation” qui redirige vers le formulaire.
+4. Gestion des salles (composant simple CRUD)
+• Génére un composant qui :
+• affiche la liste des salles (nom, capacité, localisation, type),
+• permet d’ouvrir un mini-formulaire pour créer / éditer une salle,
+• déclenche des appels API pour créer / mettre à jour / supprimer une salle.
+• Le code peut être simplifié, mais la structure doit être claire (état local, gestion du formulaire, erreurs basiques).
+5. Connexion et gestion de session minimale
+• Fournis un composant Login qui :
+• a deux champs (email, mot de passe),
+• appelle une fausse API ou une fonction login pour simuler l’authentification,
+• stocke un token ou un flag isAuthenticated dans un state global simple (contexte React) ou dans localStorage.
+• Montre rapidement comment protéger l’accès au dashboard (redirection vers /login si non authentifié).
+
+Contraintes
+• Code lisible, commenté légèrement si nécessaire, pas de sur-complexité (pas de librairies lourdes type Redux si ce n’est pas indispensable).
+• Utiliser fetch ou axios pour les appels API, avec une petite fonction utilitaire réutilisable.
+• Composants fonctionnels (React hooks) ou composition API (Vue 3).
+
+Sortie attendue
+• Une proposition d’arborescence du projet front.
+• Du code complet pour :
+• le formulaire de réservation,
+• la liste des réservations avec filtres,
+• la gestion des salles (version simple),
+• l’écran de connexion avec gestion d’un état d’authentification minimal.
+Tu feras un fichier html pour chaque page , un seul fichier css et js pour tous.
+Tous seras otimale et bien relié
+Tu feras un fichier text pour les directive a suivre pas a pas pour créer ce projet suivant ton code et tes fichier 
+
+REPONSE DE PERPLEXITY :
+1. Arborescence de projet
+text
+projet-reservation-front/
+├─ index.html                (écran de connexion)
+├─ dashboard.html            (tableau de bord / réservations)
+├─ reservation-form.html     (formulaire créer / modifier)
+├─ salles.html               (gestion des salles)
+├─ style.css                 (CSS commun)
+├─ app.js                    (JS commun)
+└─ README.txt                (directives pas à pas)
+
+2. HTML des pages Back-end
+
+ L’ENSEMBLE DU CODE FOURNI PAR PERPLEXITY A ETE COLLER DANS LES FICHIERS
+HTML ,JS ET CSS DU PROJET.
+
+Fichier read-me créer par perplexity :
+5. README.txt – Directives pas à pas
+text
+Projet front "système de réservation de salles"
+
+1. Création du projet
+   - Crée un dossier "projet-reservation-front".
+   - Place à la racine : index.html, dashboard.html, reservation-form.html, salles.html.
+   - Ajoute style.css et app.js.
+   - Ajoute ce fichier README.txt.
+
+2. Configuration minimale
+   - Ouvre le dossier dans VS Code.
+   - Utilise une extension "Live Server" ou un simple serveur statique pour tester (sinon, ouvre les HTML dans le navigateur mais l'API ne fonctionnera pas sans backend).
+
+3. Brancher l'API Node/Express
+   - Dans app.js, mets l'URL de ton backend dans la constante API_BASE_URL.
+     Exemple : const API_BASE_URL = "http://localhost:3000/api";
+   - Assure-toi que les routes suivantes existent côté backend :
+     - GET    /salles
+     - POST   /salles
+     - PUT    /salles/:id
+     - DELETE /salles/:id
+     - GET    /reservations
+     - GET    /reservations/:id
+     - POST   /reservations
+     - PUT    /reservations/:id
+     - POST   /reservations/:id/annuler (ou équivalent)
+   - Adapte les chemins dans app.js si ton backend a un préfixe différent.
+
+4. Test de la connexion
+   - Ouvre index.html dans le navigateur.
+   - Saisis un email et un mot de passe quelconques (la validation est simulée).
+   - Au submit, tu es redirigé vers dashboard.html avec l'email stocké dans localStorage.
+
+5. Sécurisation minimale
+   - Les pages dashboard.html, reservation-form.html et salles.html appellent requireAuth() dans app.js.
+   - Si aucun utilisateur n'est connecté (localStorage vide), l'utilisateur est redirigé vers index.html.
+   - Le bouton "Déconnexion" supprime les infos d'auth et renvoie vers index.html.
+
+6. Utilisation du dashboard
+   - Sur dashboard.html :
+     - Les salles sont chargées via GET /salles pour alimenter le filtre.
+     - Les réservations sont chargées via GET /reservations.
+     - Tu peux filtrer par salle, date, statut.
+     - Le bouton "Nouvelle réservation" envoie vers reservation-form.html.
+
+7. Création / modification de réservation
+   - Sur reservation-form.html :
+     - Les salles sont chargées dans le select via GET /salles.
+     - Si un paramètre ?id=... est présent dans l'URL, le formulaire charge la réservation via GET /reservations/:id et passe en mode "modifier".
+     - Au submit :
+       - Si id est présent, appel PUT /reservations/:id.
+       - Sinon, appel POST /reservations.
+     - La validation côté front vérifie :
+       - tous les champs obligatoires,
+       - que dateFin > dateDebut.
+     - En cas de succès, redirection vers dashboard.html.
+
+8. Annulation d'une réservation
+   - Sur dashboard.html :
+     - Le bouton "Annuler" sur une ligne appelle POST /reservations/:id/annuler (adaptable selon ton backend).
+     - Après la réponse, la liste est rechargée (GET /reservations).
+
+9. Gestion des salles
+   - Sur salles.html :
+     - La liste est chargée via GET /salles.
+     - Le formulaire en bas permet de créer ou modifier une salle :
+       - Si le champ caché salle-id est vide → POST /salles.
+       - Sinon → PUT /salles/:id.
+     - Le bouton "Supprimer" appelle DELETE /salles/:id.
+     - Après chaque opération, la liste est rechargée via loadSalles().
+
+10. Style et adaptation au mockup
+    - Le fichier style.css définit :
+      - la mise en page globale,
+      - le style des cartes, tableaux, formulaires, boutons,
+      - un comportement responsive simple.
+    - Tu peux ajuster couleurs, marges, tailles pour coller exactement à ton mockup (mockup.docx).
+
+11. Validation pour la soutenance
+    - Vérifie que :
+      - l'authentification minimale fonctionne (redirection si non connecté),
+      - le CRUD des salles fonctionne avec ton backend,
+      - la création / édition / annulation de réservation fonctionne,
+      - les filtres du dashboard se comportent comme attendu.
+    - Prends des captures d'écran de chaque page pour les intégrer à ton PDF de soutenance.
+
+
+
+Prompt Étape 5 – Développement Backend (Système de réservation)
+Contexte
+Je développe le backend d’une application web de système de réservation de salles avec créneaux horaires.
+Le front consomme une API REST via HTTP (JSON).
+Technos imposées par le cours :
+• Backend : Node.js + Express
+• Base de données : SQLite (simple fichier .db)
+• Front : pages HTML + JS qui appellent l’API (endpoints CRUD pour Salle et Reservation).
+• une API CRUD fonctionnelle,
+• une connexion à la base SQLite,
+• des modèles, contrôleurs, routes propres,
+• une gestion d’erreurs normalisée (400, 404, 500),
+• des endpoints testables avec httpie.
+
+Rôle
+Tu joues le rôle d’un expert backend Node.js / Express.
+Tu dois me fournir un code :
+• clair et lisible,commenté et documenté
+• simple mais structuré (models / controllers / routes),
+• prêt à être testé avec httpie et consommé par un front existant.
+
+1) Arborescence du projet backend
+1. Propose une arborescence de fichiers pour un projet backend Node.js + Express + SQLite, du type :
+• package.json
+• server.js (entrée principale)
+• config/db.js (connexion SQLite + création des tables si besoin)
+• models/ (modèles Salle, Reservation)
+• controllers/ (logique métier Salle, Reservation)
+• routes/ (routes Express Salle, Reservation)
+• db/reservation.db (fichier SQLite)
+2. Donne-moi cette arborescence sous forme de bloc texte, puis tu détailleras chaque fichier dans les sections suivantes.
+
+2) Modèle de données – Salles et Réservations (SQLite)
+Le système doit gérer au minimum 2 tables :
+• Table salles
+• id (INTEGER, PRIMARY KEY AUTOINCREMENT)
+• nom (TEXT, NOT NULL)
+• capacite (INTEGER, NOT NULL)
+• localisation (TEXT, NULL)
+• type (TEXT, NULL)
+• Table reservations
+• id (INTEGER, PRIMARY KEY AUTOINCREMENT)
+• titre (TEXT, NOT NULL)
+• demandeur (TEXT, NOT NULL)
+• salleId (INTEGER, NOT NULL, FOREIGN KEY -> salles.id)
+• dateDebut (TEXT ISO, NOT NULL)
+• dateFin (TEXT ISO, NOT NULL)
+• statut (TEXT, NOT NULL, valeurs typiques : EN_ATTENTE, CONFIRMEE, ANNULEE)
+Tâche :
+1. Génère le contenu du fichier config/db.js qui :
+• crée/ouvre le fichier SQLite,
+• crée les tables salles et reservations si elles n’existent pas,
+• exporte l’instance de base de données pour les modèles.
+
+3) Modèles (Models) – Accès aux données SQLite
+Crée deux fichiers de modèle :
+3.1. models/salleModel.js
+Tâche :
+• Fournis un module SalleModel avec les méthodes :
+• getAll(callback)
+• getById(id, callback)
+• create(data, callback)
+• update(id, data, callback)
+• remove(id, callback)
+• Chaque méthode doit exécuter les requêtes SQL nécessaires avec db (SQLite), et renvoyer les résultats via callback (err, result).
+3.2. models/reservationModel.js
+Tâche :
+• Fournis un module ReservationModel avec les méthodes :
+• getAll(callback)
+• getById(id, callback)
+• create(data, callback)
+• update(id, data, callback)
+• setStatut(id, statut, callback)
+• remove(id, callback)
+• hasOverlap({ salleId, dateDebut, dateFin, excludeId }, callback) pour vérifier un chevauchement de créneau pour une même salle (statut != ANNULEE).
+• La méthode hasOverlap doit :
+• retourner true s’il existe une réservation pour la même salle dont le créneau [dateDebut, dateFin] se chevauche avec le créneau demandé,
+• ignorer une réservation spécifique si excludeId est fourni (utile en modification).
+
+4) Contrôleurs (Controllers) – Logique métier + validation
+Crée deux contrôleurs :
+4.1. controllers/salleController.js
+Fonctions à exposer :
+• getAll(req, res)
+• getById(req, res)
+• create(req, res)
+• update(req, res)
+• remove(req, res)
+Tâches :
+• Valider les données à la création/mise à jour :
+• nom non vide,
+• capacite > 0.
+• Retourner les bons codes HTTP :
+• 200 pour succès,
+• 201 pour création,
+• 400 pour erreur de validation,
+• 404 si salle non trouvée,
+• 500 pour erreur serveur.
+• Réponses JSON avec un message clair en cas d’erreur (ex: { message: "Nom et capacité sont obligatoires" }).
+4.2. controllers/reservationController.js
+Fonctions à exposer :
+• getAll(req, res)
+• getById(req, res)
+• create(req, res)
+• update(req, res)
+• annuler(req, res) (met le statut à ANNULEE)
+• remove(req, res)
+Tâches :
+• Créer une fonction interne validateReservationBody(body) qui vérifie :
+• champs obligatoires : titre, demandeur, salleId, dateDebut, dateFin,
+• dateFin strictement > dateDebut.
+• À la création et à la mise à jour, appeler ReservationModel.hasOverlap pour refuser les créneaux déjà pris (même salle, chevauchement).
+• Codes HTTP attendus :
+• 201 pour création,
+• 200 pour lecture / update / annulation,
+• 400 pour une erreur de validation ou créneau déjà réservé,
+• 404 si la réservation n’existe pas,
+• 500 pour une erreur serveur.
+Exemple de message d’erreur en cas de chevauchement :
+{ message: "Créneau déjà réservé pour cette salle." }
+
+5) Routes Express – Mapping endpoints
+Crée deux fichiers de routes :
+5.1. routes/salleRoutes.js
+• Base path : /salles
+• Routes :
+• GET / → getAll
+• GET /:id → getById
+• POST / → create
+• PUT /:id → update
+• DELETE /:id → remove
+5.2. routes/reservationRoutes.js
+• Base path : /reservations
+• Routes :
+• GET / → getAll
+• GET /:id → getById
+• POST / → create
+• PUT /:id → update
+• POST /:id/annuler → annuler
+• DELETE /:id → remove
+Génère le code complet de ces fichiers de routes.
+
+6) Fichier principal server.js
+Tâche :
+• Créer une application Express avec :
+• middleware JSON,
+• middleware CORS,
+• montage des routes /salles et /reservations.
+• Ajouter une route 404 générique qui renvoie { message: "Route non trouvée" }.
+• Ajouter un middleware d’erreur 500 générique (console.error + { message: "Erreur interne du serveur" }).
+• Écouter sur un port (ex: 3000) et logguer l’URL dans la console.
+
+7) Gestion d’erreurs normalisée
+Je veux que tu :
+• expliques en quelques lignes comment les codes HTTP sont utilisés :
+• 200, 201, 204, 400, 404, 500,
+• montres dans le code comment chaque contrôleur renvoie ces codes selon les cas.
+
+8) Scénario de tests httpie
+Propose à la fin un plan de tests Postman sous forme de liste :
+• Pour salles :
+• créer une salle, la lister, la modifier, la supprimer, gérer le cas où l’on supprime un id inexistant.
+• Pour reservations :
+• créer une réservation valide,
+• refuser une réservation avec dates invalides,
+• refuser une réservation sur un créneau déjà pris,
+• annuler une réservation,
+• supprimer une réservation.
+
+Contraintes
+• Le code doit être auto-suffisant : si je copie-colle chaque bloc dans les bons fichiers, je dois pouvoir lancer npm install puis npm run dev ou npm start pour démarrer l’API (hors configuration du port).
+• Utiliser SQLite et le module Node adapté.
+• Pas d’ORM lourd (pas de Sequelize, Prisma, etc.), uniquement des requêtes SQL simples.
+
+Sortie attendue
+• Le contenu complet de :
+• package.json
+• config/db.js
+• models/salleModel.js
+• models/reservationModel.js
+• controllers/salleController.js
+• controllers/reservationController.js
+• routes/salleRoutes.js
+• routes/reservationRoutes.js
+• server.js
+

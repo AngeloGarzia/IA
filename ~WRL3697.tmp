@@ -1,0 +1,162 @@
+1) Rappel fonctionnel du projet
+Voici le mini cahier des charges de mon système de réservation :
+Gestion des salles et ressources.
+Réservation avec créneaux horaires.
+Annulation de réservation.
+Respect de contraintes de disponibilité (pas de chevauchement pour une même salle).
+Possibilité de filtrer/consulter les réservations par salle, date, statut.
+Techno cible (pour info) :
+Front : React ou Vue.
+Backend : Node.js + Express.
+Base de données : SQLite ou MongoDB.
+
+
+Prompt Étape 2 – Analyse du cahier des charges (Système de réservation)
+Contexte :
+Je dois réaliser l’étape 2 – Analyse du cahier des charges d’un projet pédagogique de 6h.
+Le projet choisi est un système de réservation (salles, ressources, créneaux horaires).
+L’objectif de cette étape est de produire :
+une liste des entités (2 à 4 maximum),
+leurs attributs principaux,
+leurs relations,
+la liste des fonctionnalités (CRUD + extra),
+la liste des écrans nécessaires,
+et les contraintes (validation, sécurité simple, cohérence).
+Merci de répondre de manière structurée, précise et pédagogique.
+
+1) Liste des entités (2 à 4) et leurs attributs
+Je pars sur 3 entités pour rester simple et exploitable en 6h.
+Entité 1 : Salle
+Rôle : représente un lieu ou une ressource réservable.
+Attributs principaux :
+id : identifiant unique (number)
+nom : nom de la salle (string)
+capacite : nombre maximum de personnes (number)
+localisation : texte court (string)
+type : catégorie éventuelle (réunion, visioconférence…) (string)
+Entité 2 : Créneau
+Rôle : intervalle de temps pendant lequel une salle peut être réservée.
+Attributs principaux :
+id : identifiant unique (number)
+dateDebut : date/heure de début (date)
+dateFin : date/heure de fin (date)
+statut : libre, réservé, annulé (string)
+salleId : référence vers la salle concernée (number)
+Entité 3 : Réservation
+Rôle : demande concrète de réservation d’une salle sur un créneau donné.
+Attributs principaux :
+id : identifiant unique (number)
+titre : objet de la réservation (string)
+demandeur : nom ou email du demandeur (string)
+creneauId : référence vers le créneau réservé (number)
+salleId : redondant mais pratique côté front pour les filtres (number)
+statut : en attente, confirmée, annulée (string)
+(Optionnel si tu veux aller plus loin : une entité Utilisateur, mais tu peux la simuler avec le champ “demandeur”.)
+2) Relations entre entités
+Une Salle possède plusieurs Créneaux :
+Relation : Salle 1 — N Créneau
+Interprétation : pour chaque salle, on peut avoir plusieurs créneaux possibles dans le temps.
+Un Créneau est associé à une seule Salle :
+Relation : Créneau N — 1 Salle
+Interprétation : un créneau donné correspond toujours à une salle précise.
+Une Réservation est liée à un Créneau (et donc à une Salle) :
+Relation : Réservation N — 1 Créneau
+Relation pratique : Réservation N — 1 Salle (via salleId)
+Interprétation : chaque réservation concerne un créneau spécifique, sur une salle donnée.
+Règle métier clé :
+Pour une même salle, deux réservations ne peuvent pas partager des créneaux qui se chevauchent.
+En pratique, au moment de créer une réservation, on vérifie qu’aucune autre réservation confirmée n’occupe déjà un créneau qui recoupe dateDebut/dateFin.
+3) Liste des fonctionnalités (CRUD + extra)
+CRUD Salle
+Créer une salle
+Lister toutes les salles
+Modifier une salle (nom, capacité, localisation, type)
+Supprimer une salle (avec règle métier : interdiction si des réservations futures existent, sauf si on les annule ou les déplace avant)
+CRUD Créneau
+Créer un créneau pour une salle (dateDebut, dateFin, statut initial)
+Lister les créneaux d’une salle
+Modifier un créneau (horaires, statut)
+Supprimer un créneau (si aucune réservation active n’est liée)
+CRUD Réservation
+Créer une réservation pour une salle sur un créneau donné
+Lister les réservations (globalement, par salle, par date)
+Modifier une réservation (titre, demandeur, créneau, éventuellement salle)
+Annuler une réservation (statut → “annulée”)
+Supprimer une réservation (optionnel, plutôt réservé à un admin)
+Fonctionnalités “extra”
+Vérifier la disponibilité d’une salle sur un intervalle de temps donné
+Filtrer les réservations :
+par salle
+par date / période (aujourd’hui, cette semaine…)
+par statut (confirmée, annulée, en attente)
+Afficher un planning simple des réservations d’une salle (liste triée par date, ou vue calendrier simplifiée)
+4) Liste des écrans nécessaires
+Écran 1 : Connexion
+Données affichées :
+Formulaire avec email / mot de passe (ou simple “nom d’utilisateur” pour la démo)
+Actions :
+Se connecter
+Afficher les messages d’erreur en cas de champ vide / mauvais format
+Écran 2 : Tableau de bord (Dashboard)
+Données affichées :
+Résumé des salles (liste rapide ou compteur)
+Liste des réservations à venir (titre, salle, date, statut)
+Zone de filtres (salle, date, statut)
+Actions :
+Créer une nouvelle réservation
+Accéder à la gestion des salles
+Accéder au détail d’une réservation (pour modifier / annuler)
+Écran 3 : Gestion des salles
+Données affichées :
+Tableau/liste des salles (nom, capacité, localisation, type)
+Actions :
+Créer une salle
+Modifier une salle
+Supprimer une salle (avec confirmation)
+Écran 4 : Liste des réservations
+Données affichées :
+Tableau/liste détaillée des réservations (titre, salle, dateDebut/dateFin, statut, demandeur)
+Actions :
+Filtrer / rechercher
+Accéder au formulaire de création
+Modifier / annuler / supprimer une réservation
+Écran 5 : Formulaire CRUD de réservation
+Données affichées :
+Champs : titre, demandeur, sélection de salle, sélection de créneau (dateDebut/dateFin)
+Actions :
+Enregistrer (création ou mise à jour)
+Annuler l’édition (retour)
+Afficher les messages de validation (ex : “créneau déjà réservé”)
+(Tu peux regrouper Dashboard + liste des réservations en un seul écran si tu veux gagner du temps.)
+5) Contraintes (validation, sécurité simple, cohérence)
+Validation (front + back)
+Champs obligatoires :
+Salle : nom, capacité
+Créneau : dateDebut, dateFin, salleId
+Réservation : titre, demandeur, salleId, creneauId (ou dateDebut/dateFin + salleId)
+Règles simples :
+Capacité d’une salle > 0
+dateFin > dateDebut
+dateDebut ≥ date actuelle (pas de réservation dans le passé)
+Validation front :
+Empêcher l’envoi du formulaire si les champs obligatoires sont vides
+Afficher des messages d’erreur clairs (sous les champs, ou en haut du formulaire)
+Validation back :
+Refaire les mêmes contrôles (ne jamais se fier uniquement au front)
+Vérifier la cohérence des identifiants (salleId, creneauId existants)
+Cohérence métier
+Pour une salle donnée, interdire deux réservations dont les créneaux se chevauchent :
+soit en refusant la création,
+soit en invitant l’utilisateur à choisir un autre créneau.
+Interdire la suppression d’une salle si elle possède des réservations futures (soit on bloque, soit on propose de les annuler d’abord).
+Gestion de l’annulation :
+Une réservation annulée garde ses données mais passe en statut “annulée”
+Les créneaux associés peuvent redevenir disponibles.
+Sécurité simple (niveau pédagogique)
+A minima :
+Un système très simple de “pseudo-utilisateur” en session (même simulé)
+Masquer certaines actions (suppression de salle, suppression de réservation) aux utilisateurs non “admin”
+Idées :
+Ne montrer que les réservations de l’utilisateur courant (si tu implémentes de vrais utilisateurs)
+Protéger les routes sensibles côté backend (ex : suppression) avec un contrôle basique (rôle, token simple ou session).
+

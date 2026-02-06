@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Créer Compte - Reservation App</title>
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Style -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-create-user bg-light min-vh-100 d-flex align-items-center"> <!-- 🚀 page-create-user UNIQUE -->
+  <main class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6 col-lg-5">
+        <section class="card shadow card-custom p-4">
+          <header class="text-center mb-4">
+            <h1 class="app-title h3 mb-2">Nouveau Compte</h1>
+            <p class="app-subtitle text-muted mb-0">Remplissez le formulaire</p>
+          </header>
+
+          <form id="create-user-form">
+            <!-- Erreur globale -->
+            <div class="alert alert-danger hidden mb-3" id="create-error">Erreur création</div>
+
+            <!-- Email -->
+            <div class="mb-3">
+              <label for="create-email" class="form-label">Email <span class="text-danger">*</span></label>
+              <input type="email" class="form-control" id="create-email" required 
+                     placeholder="nom@exemple.com">
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+              <label for="create-password" class="form-label">Mot de passe <span class="text-danger">*</span></label>
+              <input type="password" class="form-control" id="create-password" required minlength="4">
+            </div>
+
+            <!-- Role -->
+            <div class="mb-4">
+              <label for="create-role" class="form-label">Rôle</label>
+              <select id="create-role" class="form-select">
+                <option value="USER">👤 Utilisateur</option>
+                <option value="ADMIN">👑 Administrateur</option>
+              </select>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-person-plus"></i> Créer Compte
+              </button>
+              <a href="index.html" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Retour Login
+              </a>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+  
+  <!-- JS Création Compte -->
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      console.log('🎯 Page création compte chargée');
+      
+      const form = document.getElementById('create-user-form');
+      const error = document.getElementById('create-error');
+      
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = {
+          email: document.getElementById('create-email').value.trim(),
+          password: document.getElementById('create-password').value,
+          role: document.getElementById('create-role').value
+        };
+        
+        if (data.password.length < 4) {
+          error.textContent = 'Mot de passe min 4 caractères';
+          error.classList.remove('hidden');
+          return;
+        }
+        
+        try {
+          // API Backend
+          const user = await apiPost('/users', data);
+          alert(`✅ Compte créé !\n${data.email}`);
+          window.location.href = 'index.html';
+        } catch (err) {
+          error.textContent = err.message || 'Erreur création';
+          error.classList.remove('hidden');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

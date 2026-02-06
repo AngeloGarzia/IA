@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Ajouté responsive -->
+  <title>Dashboard - Réservation de salles</title>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" 
+        integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous">
+  <!-- CSS custom -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-dashboard page bg-dark"> <!-- CORRIGÉ: page-dashboard pour app.js -->
+  <!-- TOPBAR PARFAITE -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="app-title">Reservation App</h1>
+      <span class="topbar-page-title">Tableau de bord</span>
+    </div>
+    <div class="topbar-right">
+      <nav class="nav-links">
+        <a href="dashboard.html" class="nav-link active">Dashboard</a>
+        <a href="salles.html" class="nav-link">Salles</a>
+        <a href="reservation-form.html" class="nav-link">Nouvelle</a>
+      </nav>
+      <span id="current-user" class="topbar-user">user@example.com</span>
+      <button id="logout-btn" class="btn btn-secondary btn-sm" title="Déconnexion">
+        <i class="bi bi-box-arrow-right"></i> <!-- Icône Bootstrap -->
+      </button>
+    </div>
+  </header>
+
+  <main class="container-custom">
+    <!-- FILTRES PARFAITS (IDs OK pour app.js) -->
+    <section class="card card-custom mb-4">
+      <h2 class="h5 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        Filtres 
+        <small class="text-muted">(optionnel)</small>
+      </h2>
+      <form id="filters-form" class="row g-3">
+        <div class="col-md-4">
+          <label for="filter-salle" class="form-label">Salle</label>
+          <select id="filter-salle" class="form-select" name="salle">
+            <option value="">Toutes les salles</option>
+            <!-- JS: allSalles.forEach injecte ici -->
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label for="filter-date" class="form-label">Date</label>
+          <input type="date" id="filter-date" class="form-control" name="date">
+        </div>
+        <div class="col-md-3">
+          <label for="filter-statut" class="form-label">Statut</label>
+          <select id="filter-statut" class="form-select" name="statut">
+            <option value="">Tous</option>
+            <option value="EN_ATTENTE">En attente</option>
+            <option value="VALIDEE">Validée</option> <!-- CORRIGÉ: aligné backend -->
+            <option value="ANNULEE">Annulée</option>
+          </select>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-funnel"></i> Filtrer
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TABLEAU PARFAIT (IDs OK: reservations-table, tbody) -->
+    <section class="card card-custom">
+      <div class="card-header-custom d-flex justify-content-between align-items-center pb-3">
+        <h2 class="h5 mb-0">Liste des réservations <span class="badge bg-secondary ms-2" id="count-reservations">0</span></h2>
+        <button id="new-reservation-btn" class="btn btn-primary">
+          <i class="bi bi-plus-circle"></i> Nouvelle réservation
+        </button>
+      </div>
+      
+      <div class="table-responsive"> <!-- CORRIGÉ: responsive mobile -->
+        <table class="table table-dark table-hover table-custom w-100" id="reservations-table">
+          <thead>
+            <tr>
+              <th style="width: 20%">Titre</th>
+              <th style="width: 18%">Demandeur</th>
+              <th style="width: 15%">Salle</th>
+              <th style="width: 13%">Début</th>
+              <th style="width: 13%">Fin</th>
+              <th style="width: 10%">Statut</th>
+              <th style="width: 11%">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- JS app.js injecte: tr.innerHTML avec allReservations -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div id="reservations-empty" class="empty-state text-center py-5 hidden">
+        <i class="bi bi-calendar-x display-4 text-muted mb-3 d-block"></i>
+        <p class="mb-0">Aucune réservation trouvée</p>
+        <small class="text-muted">Créez la première avec le bouton ci-dessus</small>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bootstrap Icons (pour icônes) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" 
+          integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin></script>
+  <!-- App JS (détecte page-dashboard → initDashboardPage()) -->
+  <script src="app.js"></script>
+</body>
+</html>
+
